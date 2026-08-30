@@ -2,10 +2,12 @@
   "name": "docs",
   "scripts": {
     "predev": "pnpm docs:index",
-    "dev": "nook-run --name docs.neotamia --no-tls -- nuxt dev",
+    "dev": "nook-run -- nuxt dev",
     "prebuild": "pnpm docs:index",
     "build": "nuxt build",
     "docs:index": "tsx --tsconfig scripts/tsconfig.json scripts/build-docs-index.ts",
+    "predocs:eval": "pnpm docs:index",
+    "docs:eval": "tsx --tsconfig scripts/tsconfig.json scripts/evaluate-docs-search.ts",
     "pretest": "pnpm docs:index",
     "test": "vitest run",
     "pretypecheck": "pnpm docs:index",

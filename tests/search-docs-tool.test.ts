@@ -14,23 +14,26 @@ describe('search_docs MCP definition', () => {
     expect(definition.description).toContain('Use this tool FIRST')
     expect(definition.description).toContain('Use get_page only')
     expect(definition.description).toContain('Use list_pages only')
+    expect(definition.description).toContain('never invent syntax')
+    expect(definition.description).toContain('search again')
   })
 
   it('validates and defaults input with Zod', () => {
     const schema = z.object(definition.inputSchema)
-    expect(schema.parse({ query: 'model-id' })).toMatchObject({ query: 'model-id', limit: 5, debug: false })
+    expect(schema.parse({ query: 'cache-control' })).toMatchObject({ query: 'cache-control', limit: 5, debug: false })
     expect(schema.safeParse({ query: '' }).success).toBe(false)
     expect(schema.safeParse({ query: 'item', limit: 11 }).success).toBe(false)
   })
 
   it('returns the documented compact result shape', async () => {
-    const result = await definition.handler({ query: 'model-id', limit: 1, debug: false })
+    const result = await definition.handler({ query: 'documentation', limit: 1, debug: false })
     expect(result).toMatchObject({
-      query: 'model-id',
+      query: 'documentation',
       results: [expect.objectContaining({
         page: expect.any(String),
         title: expect.any(String),
         heading: expect.any(String),
+        url: expect.stringMatching(/^https?:\/\//),
         content: expect.any(String),
         score: expect.any(Number),
       })],

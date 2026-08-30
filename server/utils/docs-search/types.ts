@@ -5,12 +5,17 @@ export interface DocsChunk {
   heading: string
   headingPath: string[]
   content: string
+  aliases: string[]
+  rawIdentifiers: string[]
+  normalizedIdentifiers: string[]
+  commands: string[]
+  codeLanguages: string[]
   sectionId: string
   part: number
 }
 
 export interface DocsSearchIndex {
-  version: 1
+  version: number
   sourceHash: string
   model: string
   dimensions: number
@@ -31,13 +36,28 @@ export interface SearchDocsResult {
   title: string
   heading: string
   headingPath: string[]
+  url: string
   content: string
   score: number
   debug?: {
+    normalizedQuery: string
+    expandedTerms: string[]
+    matchedTerms: string[]
+    exactMatchScore: number
+    aliasScore: number
+    identifierScore?: number
+    headingScore?: number
+    titleScore?: number
+    bodyScore?: number
     lexicalRank?: number
     semanticRank?: number
+    rerankerRank?: number
     finalRank: number
     lexicalScore?: number
     semanticScore?: number
+    rerankerScore?: number
+    intentScore: number
+    termCoverage: number
+    fusedScore: number
   }
 }

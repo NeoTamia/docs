@@ -51,11 +51,11 @@ WHEN NOT TO USE: For questions about documentation content, use search_docs FIRS
     openWorldHint: false,
   },
   inputSchema: {
-    path: z.string().trim().min(1).describe('Exact documentation page path (for example /configurations/items/item)'),
+    path: z.string().trim().min(1).describe('Exact documentation page path (for example /guides/configuration)'),
     heading: z.string().trim().min(1).optional().describe('Optional heading text or anchor; returns only that Markdown section'),
   },
   inputExamples: [
-    { path: '/configurations/items/item', heading: 'Custom Model Item' },
+    { path: '/guides/configuration', heading: 'Cache settings' },
     { path: '/getting-started' },
   ],
   cache: '1h',
