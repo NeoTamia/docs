@@ -6,6 +6,13 @@
 .cache
 dist
 
+# Downloaded by `pnpm docs:index`; copied into the production output so query
+# embeddings never require network access at runtime.
+public/_docs-search-model
+
+# Generated from content/ by `pnpm docs:index` during development and CI builds.
+server/data/docs-search-index.json
+
 # Node dependencies
 node_modules
 

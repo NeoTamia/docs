@@ -1,4 +1,9 @@
 allowBuilds:
   better-sqlite3: true
   esbuild: true
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
   vue-demi: true
+overrides:
+  sharp: 0.35.4
