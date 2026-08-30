@@ -11,14 +11,19 @@
     "resolveJsonModule": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "baseUrl": "..",
+    "paths": {
+      "~/*": ["*"]
+    }
   },
   "include": [
-    "docs-search.config.ts",
-    "scripts/**/*.ts",
-    "server/**/*.ts",
-    "tests/**/*.ts",
-    ".nuxt/types/nitro-imports.d.ts"
+    "../docs-search.config.ts",
+    "../vitest.config.mts",
+    "./**/*.ts",
+    "../server/**/*.ts",
+    "../tests/**/*.ts",
+    "../.nuxt/types/nitro-imports.d.ts"
   ],
-  "exclude": ["node_modules", ".output"]
+  "exclude": ["../node_modules", "../.output"]
 }
