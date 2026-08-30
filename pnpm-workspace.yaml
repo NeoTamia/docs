@@ -6,6 +6,6 @@ allowBuilds:
   sharp: false
   vue-demi: true
 minimumReleaseAgeExclude:
-  - '@neotamia/nook-run@0.0.0'
+  - '@neotamia/nook-run@0.0.0 || 1.0.0'
 overrides:
   sharp: 0.35.4

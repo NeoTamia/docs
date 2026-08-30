@@ -163,8 +163,8 @@ importers:
         version: 4.4.3
     devDependencies:
       '@neotamia/nook-run':
-        specifier: 0.0.0
-        version: 0.0.0
+        specifier: 1.0.0
+        version: 1.0.0
       '@types/node':
         specifier: 26.4.0
         version: 26.4.0
@@ -1296,8 +1296,8 @@ packages:
       '@emnapi/core': ^1.7.1 || ^2.0.0-alpha.4
       '@emnapi/runtime': ^1.7.1 || ^2.0.0-alpha.4
 
-  '@neotamia/nook-run@0.0.0':
-    resolution: {integrity: sha512-/6t+2VXemoshPXTWDw2bkQ2YUCOJeyXUGu8G0muyULB8YwTJB2xkFaqvYuEtko6xGpAiel1ZCE4B75EICQI21Q==}
+  '@neotamia/nook-run@1.0.0':
+    resolution: {integrity: sha512-zhuzWROSZEF7hwefdYGa3Rdlx3Myvhc0YsOhmNj20kllZ9pylFtVVagaRbXSFNXsquJljra6CoIXrn7Pbbbytg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -8229,7 +8229,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
-  '@neotamia/nook-run@0.0.0': {}
+  '@neotamia/nook-run@1.0.0': {}
 
   '@noble/hashes@2.4.0': {}
 
