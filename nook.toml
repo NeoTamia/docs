@@ -1,0 +1,19 @@
+format_version = 1
+
+# Domain exposed as <name>.localhost.
+name = "docs.neotamia"
+
+# Command started by `nook run`.
+# command = ["pnpm", "run", "dev"]
+
+# Expose the application over HTTPS.
+tls = false
+
+# Preferred application port.
+app_port = 3000
+
+# Fail when the preferred port is unavailable.
+# strict_port = false
+
+# Delay before the readiness warning.
+# readiness_warn_after_seconds = 30
