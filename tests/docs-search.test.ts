@@ -75,7 +75,7 @@ Run custom hooks before or after other commands.
 `),
     ...markdown('guides/overview.md', `# Overview
 
-This guide introduces projects, users, dashboards, and general terminology.
+This guide introduces projects, users, dashboards, and general terminology for \`AcmeDocs\`.
 `),
   ]
   const vectors = await embedTexts(chunks.map(semanticTextForChunk))
@@ -158,6 +158,21 @@ describe.sequential('hybrid retrieval on a synthetic documentation index', () =>
     expect(configure.results[0]).toMatchObject({ heading: 'cache-policy' })
     expect(filter.results[0]).toMatchObject({ heading: 'Request filtering' })
     expect(metadata.results[0]).toMatchObject({ heading: 'Cache metadata fields' })
+  }, 30_000)
+
+  it('matches reversed natural-language concepts to a technical identifier without boosting a product qualifier', async () => {
+    const response = await searchDocumentationIndex(index, {
+      query: 'how to add a policy to the cache with AcmeDocs',
+      debug: true,
+    })
+
+    expect(response.results[0]).toMatchObject({
+      page: '/reference/cache',
+      heading: 'cache-policy',
+      debug: {
+        identifierCoverageScore: 10,
+      },
+    })
   }, 30_000)
 
   it('ranks explicit command syntax above general command discussion', async () => {

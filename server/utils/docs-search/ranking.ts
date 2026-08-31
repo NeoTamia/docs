@@ -6,11 +6,47 @@ export interface StructuralSignals {
   exactMatchScore: number
   aliasScore: number
   headingExactScore: number
+  identifierCoverageScore: number
   matchedTerms: string[]
 }
 
 function intersects(left: Iterable<string>, right: Set<string>): string[] {
   return [...new Set([...left].filter(value => right.has(value)))]
+}
+
+function significantWords(value: string): string[] {
+  return [...new Set(technicalWords(value).filter(word => word.length > 1))]
+}
+
+function isStrongExactMatch(value: string, expanded: ExpandedTechnicalQuery): boolean {
+  if (normalizeTechnicalIdentifier(value) === expanded.normalizedQuery) return true
+
+  const queryTerms = new Set(expanded.queryTerms.filter(term => term.length > 1))
+  if (queryTerms.size <= 1) return true
+
+  const words = significantWords(value)
+  return words.length >= 2 && words.every(word => queryTerms.has(word))
+}
+
+function identifierCoverage(chunk: DocsChunk, expanded: ExpandedTechnicalQuery): { score: number, match?: string } {
+  const queryTerms = new Set(expanded.queryTerms.filter(term => term.length > 1))
+  if (queryTerms.size < 2) return { score: 0 }
+
+  let best = { score: 0, match: undefined as string | undefined }
+  for (const value of [chunk.heading, ...chunk.aliases, ...chunk.rawIdentifiers]) {
+    const words = significantWords(value)
+    if (words.length < 2) continue
+
+    const matched = words.filter(word => queryTerms.has(word))
+    if (matched.length < 2) continue
+
+    // Technical identifiers frequently reverse natural-language word order
+    // (`response format` -> `format-response`). Compare their word sets while
+    // still requiring at least two query concepts to avoid broad one-word boosts.
+    const score = Math.min(10, (matched.length / words.length) * 8 + Math.min(matched.length, 2))
+    if (score > best.score) best = { score, match: value }
+  }
+  return best
 }
 
 export function structuralSignals(chunk: DocsChunk, expanded: ExpandedTechnicalQuery): StructuralSignals {
@@ -20,24 +56,33 @@ export function structuralSignals(chunk: DocsChunk, expanded: ExpandedTechnicalQ
   const rawAliases = chunk.aliases.map(value => value.toLocaleLowerCase('en-US'))
   const rawCommands = chunk.commands.map(value => value.toLocaleLowerCase('en-US'))
   const normalizedAliases = chunk.aliases.map(normalizeTechnicalIdentifier)
-  const rawIdentifierMatches = intersects(rawIdentifiers, rawCandidates)
-  const rawAliasMatches = intersects(rawAliases, rawCandidates)
-  const commandMatches = intersects(rawCommands, rawCandidates)
+  const rawIdentifierMatches = intersects(rawIdentifiers, rawCandidates).filter(value => isStrongExactMatch(value, expanded))
+  const rawAliasMatches = intersects(rawAliases, rawCandidates).filter(value => isStrongExactMatch(value, expanded))
+  const commandMatches = intersects(rawCommands, rawCandidates).filter(value => isStrongExactMatch(value, expanded))
   const normalizedIdentifierMatches = intersects(chunk.normalizedIdentifiers, normalizedCandidates)
+    .filter(value => isStrongExactMatch(value, expanded))
   const normalizedAliasMatches = intersects(normalizedAliases, normalizedCandidates)
+    .filter(value => isStrongExactMatch(value, expanded))
   const normalizedHeading = normalizeTechnicalIdentifier(chunk.heading)
   const headingMatches = normalizedCandidates.has(normalizedHeading) && normalizedHeading.length > 1
+  const exactMatchScore = commandMatches.length > 0
+    ? 16
+    : rawIdentifierMatches.length > 0
+      ? 12
+      : normalizedIdentifierMatches.length > 0
+        ? 9
+        : 0
+  const aliasScore = rawAliasMatches.length > 0 ? 12 : normalizedAliasMatches.length > 0 ? 10 : 0
+  const headingExactScore = headingMatches ? 8 : 0
+  const coverage = exactMatchScore || aliasScore || headingExactScore
+    ? { score: 0, match: undefined }
+    : identifierCoverage(chunk, expanded)
 
   return {
-    exactMatchScore: commandMatches.length > 0
-      ? 16
-      : rawIdentifierMatches.length > 0
-        ? 12
-        : normalizedIdentifierMatches.length > 0
-          ? 9
-          : 0,
-    aliasScore: rawAliasMatches.length > 0 ? 12 : normalizedAliasMatches.length > 0 ? 10 : 0,
-    headingExactScore: headingMatches ? 8 : 0,
+    exactMatchScore,
+    aliasScore,
+    headingExactScore,
+    identifierCoverageScore: coverage.score,
     matchedTerms: [...new Set([
       ...rawIdentifierMatches,
       ...rawAliasMatches,
@@ -45,6 +90,7 @@ export function structuralSignals(chunk: DocsChunk, expanded: ExpandedTechnicalQ
       ...normalizedIdentifierMatches,
       ...normalizedAliasMatches,
       ...(headingMatches ? [normalizedHeading] : []),
+      ...(coverage.match ? [coverage.match] : []),
     ])],
   }
 }

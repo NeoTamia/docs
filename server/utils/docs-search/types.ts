@@ -45,6 +45,7 @@ export interface SearchDocsResult {
     matchedTerms: string[]
     exactMatchScore: number
     aliasScore: number
+    identifierCoverageScore: number
     identifierScore?: number
     headingScore?: number
     titleScore?: number

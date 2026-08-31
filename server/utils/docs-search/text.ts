@@ -46,7 +46,7 @@ export interface ExpandedTechnicalQuery {
 const QUERY_STOP_WORDS = new Set([
   'a', 'an', 'and', 'by', 'do', 'for', 'from', 'how', 'i', 'in', 'is', 'of', 'on', 'the', 'to', 'with',
   'add', 'apply', 'assign', 'command', 'configure', 'define', 'execute', 'filter', 'match', 'run', 'set', 'use', 'using',
-  'avec', 'comment', 'dans', 'de', 'des', 'du', 'et', 'je', 'la', 'le', 'les', 'par', 'pour', 'un', 'une',
+  'au', 'aux', 'avec', 'ce', 'cette', 'comment', 'dans', 'de', 'des', 'du', 'en', 'et', 'je', 'la', 'le', 'les', 'par', 'pour', 'sur', 'un', 'une',
   'ajouter', 'rajouter', 'commande', 'configurer', 'définir', 'definir', 'exécuter', 'executer', 'filtrer', 'utilisant', 'utiliser',
 ])
 
@@ -58,7 +58,17 @@ const QUERY_STOP_WORDS = new Set([
 export function expandTechnicalQuery(query: string): ExpandedTechnicalQuery {
   const words = technicalWords(query)
   const phrases = new Set<string>()
-  const queryTerms = words.filter(word => !QUERY_STOP_WORDS.has(word))
+  const initialQueryTerms = words.filter(word => !QUERY_STOP_WORDS.has(word))
+  const explicitTechnicalTokens = removeDiacritics(query).match(
+    /\/?[\p{L}\p{N}%:.<>]+(?:[-_][\p{L}\p{N}%:.<>]+)+|[\p{Ll}][\p{L}\p{N}]*[\p{Lu}][\p{L}\p{N}]*/gu,
+  ) ?? []
+  const technicalTokenParts = new Set(explicitTechnicalTokens.flatMap(technicalWords))
+  const termsOutsideTechnicalTokens = initialQueryTerms.filter(term => !technicalTokenParts.has(term))
+  // In a natural-language question, a camel/kebab/snake token is generally a
+  // product or symbol qualifier. Keep it searchable as a whole, but do not let
+  // its component words masquerade as independent query concepts. If it is the
+  // only useful term, retain its parts so direct symbol queries still work.
+  const queryTerms = termsOutsideTechnicalTokens.length > 0 ? termsOutsideTechnicalTokens : initialQueryTerms
   const runs: string[][] = []
   let run: string[] = []
   for (const word of words) {
@@ -80,11 +90,12 @@ export function expandTechnicalQuery(query: string): ExpandedTechnicalQuery {
     }
   }
 
-  const hasExplicitTechnicalSyntax = /[-_/.:]/.test(query) || /[a-z][A-Z]/.test(query)
-  if (hasExplicitTechnicalSyntax) phrases.add(normalizeTechnicalIdentifier(query))
+  const hasExplicitTechnicalSyntax = explicitTechnicalTokens.length > 0
+  for (const token of explicitTechnicalTokens) phrases.add(normalizeTechnicalIdentifier(token))
 
   const identifierPhrases = [...phrases].filter(phrase =>
-    phrase.includes(' ') || queryTerms.length === 1 || (hasExplicitTechnicalSyntax && phrase === normalizeTechnicalIdentifier(query)),
+    phrase.includes(' ') || queryTerms.length === 1 || explicitTechnicalTokens.some(token =>
+      phrase === normalizeTechnicalIdentifier(token)),
   )
   const expandedTerms = [...new Set(identifierPhrases.flatMap(technicalIdentifierVariants))]
   return {

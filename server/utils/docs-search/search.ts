@@ -26,6 +26,7 @@ interface RankedCandidate {
   exactMatchScore: number
   structuralAliasScore: number
   headingExactScore: number
+  identifierCoverageScore: number
   matchedTerms: string[]
   intentScore: number
   termCoverage: number
@@ -107,6 +108,7 @@ export async function searchDocumentationIndex(
         exactMatchScore: signals.exactMatchScore,
         structuralAliasScore: signals.aliasScore,
         headingExactScore: signals.headingExactScore,
+        identifierCoverageScore: signals.identifierCoverageScore,
         matchedTerms: signals.matchedTerms,
         intentScore: intentAlignment(query, searchIndex.chunks[chunkIndex]!),
         termCoverage: queryTermCoverage(expanded.queryTerms, searchIndex.chunks[chunkIndex]!),
@@ -156,10 +158,13 @@ export async function searchDocumentationIndex(
 
   const structurallyRanked = eligible
     .map(({ chunk, index }) => ({ index, signals: structuralSignals(chunk, expanded) }))
-    .filter(entry => entry.signals.exactMatchScore || entry.signals.aliasScore || entry.signals.headingExactScore)
+    .filter(entry => entry.signals.exactMatchScore || entry.signals.aliasScore
+      || entry.signals.headingExactScore || entry.signals.identifierCoverageScore)
     .sort((left, right) => {
-      const leftScore = left.signals.exactMatchScore + left.signals.aliasScore + left.signals.headingExactScore
-      const rightScore = right.signals.exactMatchScore + right.signals.aliasScore + right.signals.headingExactScore
+      const leftScore = left.signals.exactMatchScore + left.signals.aliasScore
+        + left.signals.headingExactScore + left.signals.identifierCoverageScore
+      const rightScore = right.signals.exactMatchScore + right.signals.aliasScore
+        + right.signals.headingExactScore + right.signals.identifierCoverageScore
       return rightScore - leftScore
     })
 
@@ -188,6 +193,7 @@ export async function searchDocumentationIndex(
     candidate.fusedScore += (candidate.exactMatchScore / 16) * 0.08
     candidate.fusedScore += (candidate.structuralAliasScore / 12) * 0.11
     candidate.fusedScore += (candidate.headingExactScore / 8) * 0.07
+    candidate.fusedScore += (candidate.identifierCoverageScore / 10) * 0.12
     candidate.fusedScore += candidate.intentScore * 0.24
     candidate.fusedScore += candidate.termCoverage ** 2 * 0.18
   }
@@ -304,6 +310,7 @@ export async function searchDocumentationIndex(
                 matchedTerms: candidate.matchedTerms,
                 exactMatchScore: candidate.exactMatchScore,
                 aliasScore: candidate.structuralAliasScore,
+                identifierCoverageScore: candidate.identifierCoverageScore,
                 lexicalRank: candidate.lexicalRank,
                 semanticRank: candidate.semanticRank,
                 rerankerRank: candidate.rerankerRank,
